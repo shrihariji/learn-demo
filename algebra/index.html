@@ -462,7 +462,7 @@ function toast(h){const t=document.createElement('div');t.className='toast';t.in
 /* ---------- narrated scenes ---------- */
 const A=new Audio();A.preload='auto';
 let scn=null;
-const W_=(en,gu,oe=1,og=1)=>LANG==='gu'?[gu,og]:[en,oe];
+const W_=(en,gu,oe=1,og=1)=>()=>LANG==='gu'?[gu,og]:[en,oe];
 const SC={
  a1:{init(){clearPans();XV=4;showEq(false);warn('');camT.set(0,2.05,0)},
   ev:[[W_('box','ડબ્બો'),()=>{add('L','box');camT.set(-1.2,1.55,-.6)}],
@@ -504,7 +504,7 @@ function playScene(id){stopScene();mode('scene');const sc=SC[id];sc.init();scn={
  $('#pp').onclick=()=>{A.paused?A.play():A.pause()};$('#rp').onclick=()=>{sfx.tap();playScene(id)};$('#sk').onclick=()=>{sfx.tap();finishScene()};showCtl()}
 function finishScene(){if(!scn)return;const sc=scn.sc;sc.ev.forEach((e,i)=>{if(!scn.fired.has(i)){scn.fired.add(i)}});sc.end();stopScene();next()}
 function sceneTick(){const t=A.currentTime;$('#bar i').style.width=(A.duration?t/A.duration*100:0)+'%';
- scn.sc.ev.forEach((e,i)=>{if(!scn.fired.has(i)&&t>=at(scn.id,...e[0])){scn.fired.add(i);e[1]()}});caption(scn.id,t)}
+ scn.sc.ev.forEach((e,i)=>{if(!scn.fired.has(i)&&t>=at(scn.id,...e[0]())){scn.fired.add(i);e[1]()}});caption(scn.id,t)}
 function caption(id,t){const w=WORDS[LANG+'_'+id];const el=$('#cap');if(!w||!el)return;let i=w.findIndex(x=>x[1]>t);if(i<0)i=w.length;const cur=i-1;
  const toks=(NL[LANG][id]||'').split(/\s+/);let a=Math.max(0,cur);while(a>0&&!/[.!?]$/.test(toks[a-1]||''))a--;let b=Math.max(a,cur);while(b<toks.length-1&&!/[.!?]$/.test(toks[b]||''))b++;
  const k=a+'-'+cur;if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=toks.slice(a,b+1).map((x,j)=>a+j===cur?`<b>${x}</b>`:x).join(' ')}
